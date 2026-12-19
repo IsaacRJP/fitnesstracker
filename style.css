@@ -442,25 +442,109 @@ main {
     white-space: nowrap;
 }
 
-.water-log-control {
+.water-entry-form {
+    display: grid;
+    gap: 14px;
+    margin: 20px 0 28px;
+    padding: 16px;
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 14px;
+    background: rgb(40 43 51 / 55%);
+}
+
+.water-entry-form label {
+    font-weight: bold;
+}
+
+.water-amount-field {
+    position: relative;
+}
+
+.water-amount-field input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 48px 10px 12px;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 9px;
+    outline: none;
+    background: var(--color-background);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 18px;
+}
+
+.water-amount-field input:focus-visible {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px rgb(233 137 104 / 25%);
+}
+
+.water-amount-field span {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    color: rgb(255 255 255 / 65%);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.water-entry-form button {
+    margin: 0;
+}
+
+.water-log-section {
     display: grid;
     gap: 10px;
-    margin-top: 12px;
-    padding: 14px;
+}
+
+.water-log-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.water-log-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 12px;
     border-radius: 12px;
     background: rgb(255 255 255 / 6%);
 }
 
-.water-log-control label {
+.water-log-list li div {
     display: flex;
+    flex: 1;
+    align-items: baseline;
     justify-content: space-between;
     gap: 12px;
-    font-weight: bold;
+    min-width: 0;
 }
 
-.water-log-control input {
-    width: 100%;
-    accent-color: var(--color-primary);
+.water-log-list li strong {
+    white-space: nowrap;
+}
+
+.water-log-list li span {
+    color: rgb(255 255 255 / 65%);
+    font-size: 14px;
+    text-align: right;
+}
+
+.water-log-list li button {
+    width: auto;
+    min-height: 36px;
+    padding: 8px 12px;
+    margin: 0;
+    background: rgb(233 137 104 / 18%);
+    color: var(--color-accent);
+    font-size: 14px;
+}
+
+.water-log-empty[hidden] {
+    display: none;
 }
 
 .nutrition-slider {
@@ -962,6 +1046,343 @@ main {
     font-size: 14px;
 }
 
+.settings-options {
+    display: grid;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.settings-option-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    padding: 18px 16px;
+    background: rgb(40 43 51 / 55%);
+    color: var(--color-text);
+    border: 1px solid rgb(255 255 255 / 10%);
+    text-align: left;
+}
+
+.settings-option-button span:last-child {
+    color: rgb(255 255 255 / 55%);
+    font-size: 24px;
+    line-height: 1;
+}
+
+.settings-input-field {
+    display: grid;
+    gap: 8px;
+    font-weight: bold;
+}
+
+.settings-input-field input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 8px;
+    background: var(--color-background);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.settings-unit-input {
+    position: relative;
+    display: block;
+}
+
+.settings-unit-input input {
+    padding-right: 44px;
+}
+
+.settings-unit-input span {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    color: rgb(255 255 255 / 65%);
+    transform: translateY(-50%);
+}
+
+#account-settings-form,
+#weight-settings-form {
+    display: grid;
+    gap: 16px;
+}
+
+.fitness-actions {
+    margin: 20px 0;
+}
+
+.fitness-actions button {
+    margin: 0;
+}
+
+.fitness-section {
+    margin-top: 24px;
+}
+
+.fitness-empty {
+    color: rgb(255 255 255 / 60%);
+}
+
+.workout-list,
+.workout-log-list {
+    display: grid;
+    gap: 12px;
+}
+
+.workout-card,
+.workout-log-card,
+.workout-exercise-row,
+.workout-log-exercise {
+    padding: 14px;
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 12px;
+    background: rgb(40 43 51 / 55%);
+}
+
+.workout-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.workout-card-heading h3,
+.workout-log-card h3,
+.workout-log-exercise h3 {
+    margin: 0;
+}
+
+.workout-card-heading span,
+.workout-log-card > span {
+    color: rgb(255 255 255 / 65%);
+    font-size: 13px;
+}
+
+.workout-card p,
+.workout-log-card p {
+    color: rgb(255 255 255 / 70%);
+}
+
+.workout-card-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+}
+
+.workout-card-actions button,
+.workout-log-card button {
+    width: auto;
+    margin: 0;
+}
+
+.workout-card-actions button.secondary,
+.workout-log-card button {
+    background: rgb(233 137 104 / 18%);
+    color: var(--color-accent);
+}
+
+.workout-log-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    align-items: center;
+}
+
+.workout-log-card p {
+    grid-column: 1;
+    margin: 4px 0 0;
+}
+
+.workout-log-card button {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+}
+
+.workout-form {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.workout-form select,
+.progress-controls select,
+.workout-form textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 8px;
+    background: var(--color-background);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.workout-form textarea {
+    resize: vertical;
+}
+
+.workout-exercises-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.workout-exercises-heading h2 {
+    margin: 0;
+}
+
+.workout-exercises-heading button {
+    width: auto;
+    margin: 0;
+}
+
+#workout-exercise-fields,
+#workout-log-exercises {
+    display: grid;
+    gap: 12px;
+}
+
+.workout-exercise-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.workout-exercise-row label,
+.workout-log-fields label {
+    display: grid;
+    gap: 5px;
+    color: rgb(255 255 255 / 75%);
+    font-size: 13px;
+}
+
+.workout-exercise-row label:first-child {
+    grid-column: 1 / -1;
+}
+
+.workout-exercise-row input,
+.workout-log-fields input {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 8px;
+    background: var(--color-background);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.remove-exercise {
+    grid-column: 1 / -1;
+    width: auto;
+    justify-self: end;
+    min-height: 36px;
+    margin: 0;
+    padding: 8px 12px;
+    background: rgb(233 137 104 / 18%);
+    color: var(--color-accent);
+    font-size: 14px;
+}
+
+.log-workout-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.workout-log-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.progress-controls {
+    margin: 20px 0;
+}
+
+.progress-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.body-weight-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.body-weight-history {
+    min-width: 0;
+}
+
+.progress-stat {
+    display: grid;
+    gap: 4px;
+    padding: 12px 8px;
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 10px;
+    background: rgb(40 43 51 / 55%);
+    text-align: center;
+}
+
+.progress-stat span {
+    color: rgb(255 255 255 / 65%);
+    font-size: 12px;
+}
+
+.exercise-history-chart {
+    width: 100%;
+    min-height: 220px;
+    overflow-x: auto;
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 12px;
+    background: rgb(40 43 51 / 55%);
+}
+
+.exercise-history-line-chart {
+    display: block;
+    width: 100%;
+    min-width: 560px;
+    height: auto;
+}
+
+.exercise-chart-grid-line {
+    stroke: rgb(255 255 255 / 12%);
+    stroke-width: 1;
+}
+
+.exercise-chart-line {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.exercise-chart-point {
+    fill: var(--color-background);
+    stroke: var(--color-accent);
+    stroke-width: 3;
+}
+
+.exercise-chart-axis-label {
+    fill: rgb(255 255 255 / 65%);
+    font-size: 11px;
+    font-family: Arial, sans-serif;
+}
+
+#account-settings-form button,
+#weight-settings-form button {
+    margin: 0;
+}
+
 button {
     width: 100%;
     min-height: 48px;
@@ -1010,18 +1431,19 @@ button {
     position: relative;
     z-index: 1;
     display: flex;
-    flex: 1;
+    flex: 1 1 0;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     min-height: 58px;
-    padding: 6px 4px;
+    padding: 6px 2px;
     margin: 0;
     border-radius: 16px;
     background: transparent;
     color: rgb(255 255 255 / 75%);
-    font-size: 12px;
+    font-size: 11px;
+    white-space: nowrap;
     transition: color 180ms ease;
 }
 

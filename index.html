@@ -34,6 +34,98 @@
         <section class="screen app-page" id="fitness-screen" hidden>
             <h1>Fitness</h1>
             <p>Your fitness activity</p>
+            <div class="fitness-actions">
+                <button id="create-workout-open" type="button">Create workout</button>
+            </div>
+            <section class="fitness-section" aria-labelledby="my-workouts-title">
+                <h2 id="my-workouts-title">My workouts</h2>
+                <p class="fitness-empty" id="workouts-empty">Create a workout to get started.</p>
+                <div class="workout-list" id="workout-list"></div>
+            </section>
+            <section class="fitness-section" aria-labelledby="recent-workouts-title">
+                <h2 id="recent-workouts-title">Recent logs</h2>
+                <p class="fitness-empty" id="recent-workouts-empty">No workouts logged yet.</p>
+                <div class="workout-log-list" id="recent-workout-list"></div>
+            </section>
+        </section>
+
+        <section class="screen settings-screen" id="create-workout-screen" hidden>
+            <div class="meal-screen-heading">
+                <button class="meal-back-button" type="button" data-screen="fitness-screen" aria-label="Back to Fitness" title="Back to Fitness">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>
+                </button>
+                <h1>Create workout</h1>
+            </div>
+            <form id="create-workout-form" class="workout-form">
+                <label class="settings-input-field" for="workout-name">Workout name
+                    <input id="workout-name" type="text" maxlength="80" required>
+                </label>
+                <label class="settings-input-field" for="workout-category">Category
+                    <select id="workout-category">
+                        <option value="Strength">Strength</option>
+                        <option value="Cardio">Cardio</option>
+                        <option value="Mobility">Mobility</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </label>
+                <div class="workout-exercises-heading">
+                    <h2>Exercises</h2>
+                    <button id="add-workout-exercise" type="button">Add exercise</button>
+                </div>
+                <div id="workout-exercise-fields"></div>
+                <p class="settings-status" id="create-workout-status" aria-live="polite"></p>
+                <button type="submit">Save workout</button>
+            </form>
+        </section>
+
+        <section class="screen settings-screen" id="log-workout-screen" hidden>
+            <div class="meal-screen-heading">
+                <button class="meal-back-button" type="button" data-screen="fitness-screen" aria-label="Back to Fitness" title="Back to Fitness">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>
+                </button>
+                <h1>Log workout</h1>
+            </div>
+            <form id="log-workout-form" class="workout-form">
+                <div class="log-workout-meta">
+                    <label class="settings-input-field" for="workout-log-date">Date
+                        <input id="workout-log-date" type="date" required>
+                    </label>
+                    <label class="settings-input-field" for="workout-log-time">Time
+                        <input id="workout-log-time" type="time" required>
+                    </label>
+                </div>
+                <label class="settings-input-field" for="workout-log-notes">Notes
+                    <textarea id="workout-log-notes" rows="3" maxlength="500"></textarea>
+                </label>
+                <h2>Exercises</h2>
+                <div id="workout-log-exercises"></div>
+                <p class="settings-status" id="log-workout-status" aria-live="polite"></p>
+                <button type="submit">Save workout log</button>
+            </form>
+        </section>
+
+        <section class="screen app-page" id="progress-screen" hidden>
+            <h1>Progress</h1>
+            <p>Your trends and progress</p>
+            <div class="progress-controls">
+                <label class="settings-input-field" for="progress-exercise">Exercise
+                    <select id="progress-exercise"></select>
+                </label>
+            </div>
+            <section class="progress-summary" id="progress-summary"></section>
+            <section class="fitness-section" aria-labelledby="exercise-history-title">
+                <h2 id="exercise-history-title">Exercise history</h2>
+                <div class="exercise-history" id="exercise-history">
+                    <p class="fitness-empty">Log a workout with exercises to see progress.</p>
+                </div>
+            </section>
+            <section class="fitness-section" aria-labelledby="body-weight-history-title">
+                <h2 id="body-weight-history-title">Body weight progress</h2>
+                <div class="body-weight-summary" id="body-weight-summary"></div>
+                <div class="body-weight-history" id="body-weight-history">
+                    <p class="fitness-empty">Save your weight in Settings to see body weight progress.</p>
+                </div>
+            </section>
         </section>
 
         <section class="screen settings-screen" id="settings-screen" hidden>
@@ -45,11 +137,78 @@
                 </button>
                 <h1>Settings</h1>
             </div>
+            <div class="settings-options" aria-label="Settings options">
+                <button class="settings-option-button" type="button" data-screen="account-settings-screen">
+                    <span>Account</span>
+                    <span aria-hidden="true">›</span>
+                </button>
+                <button class="settings-option-button" type="button" data-screen="goals-settings-screen">
+                    <span>Goals</span>
+                    <span aria-hidden="true">›</span>
+                </button>
+                <button class="settings-option-button" type="button" data-screen="weight-settings-screen">
+                    <span>Weight</span>
+                    <span aria-hidden="true">›</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="screen settings-screen" id="goals-settings-screen" hidden>
+            <div class="meal-screen-heading">
+                <button class="meal-back-button" type="button" data-screen="settings-screen" aria-label="Back to Settings" title="Back to Settings">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 12H5m7 7-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1>Goals</h1>
+            </div>
             <p>Set your daily nutrition goals.</p>
             <form class="settings-card card" id="nutrition-goals-form">
                 <div class="nutrition-goal-fields" id="nutrition-goal-fields"></div>
                 <p class="settings-status" id="nutrition-goals-status" aria-live="polite"></p>
                 <button type="submit">Save goals</button>
+            </form>
+        </section>
+
+        <section class="screen settings-screen" id="account-settings-screen" hidden>
+            <div class="meal-screen-heading">
+                <button class="meal-back-button" type="button" data-screen="settings-screen" aria-label="Back to Settings" title="Back to Settings">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 12H5m7 7-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1>Account</h1>
+            </div>
+            <form class="settings-card card" id="account-settings-form">
+                <label class="settings-input-field" for="account-name">Name
+                    <input id="account-name" name="name" type="text" maxlength="80">
+                </label>
+                <label class="settings-input-field" for="account-email">Email
+                    <input id="account-email" name="email" type="email">
+                </label>
+                <p class="settings-status" id="account-settings-status" aria-live="polite"></p>
+                <button type="submit">Save account</button>
+            </form>
+        </section>
+
+        <section class="screen settings-screen" id="weight-settings-screen" hidden>
+            <div class="meal-screen-heading">
+                <button class="meal-back-button" type="button" data-screen="settings-screen" aria-label="Back to Settings" title="Back to Settings">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 12H5m7 7-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1>Weight</h1>
+            </div>
+            <form class="settings-card card" id="weight-settings-form">
+                <label class="settings-input-field" for="current-weight">Current weight
+                    <span class="settings-unit-input">
+                        <input id="current-weight" name="weight" type="number" min="1" step="0.1" inputmode="decimal">
+                        <span>lb</span>
+                    </span>
+                </label>
+                <p class="settings-status" id="weight-settings-status" aria-live="polite"></p>
+                <button type="submit">Save weight</button>
             </form>
         </section>
 
@@ -63,14 +222,31 @@
                 <button class="meal-entry-button" type="button" data-screen="lunch-screen">Lunch</button>
                 <button class="meal-entry-button" type="button" data-screen="dinner-screen">Dinner</button>
                 <button class="meal-entry-button" type="button" data-screen="snack-screen">Snack</button>
-                <button class="water-log-toggle" id="water-log-toggle" type="button" aria-expanded="false">Log water</button>
-                <div class="water-log-control" id="water-log-control" hidden>
-                    <label for="water-log-amount">Water amount
-                        <output id="water-log-output" for="water-log-amount">8 oz</output>
-                    </label>
-                    <input id="water-log-amount" type="range" min="1" max="64" step="1" value="8">
-                    <button id="water-log-submit" type="button">Add 8 oz</button>
+                <button class="water-log-toggle" id="water-log-toggle" type="button" data-screen="water-log-screen">Log water</button>
+            </section>
+        </section>
+
+        <section class="screen water-log-screen" id="water-log-screen" hidden>
+            <div class="meal-screen-heading">
+                <button class="meal-back-button" type="button" data-screen="nutrition-screen" aria-label="Back to Nutrition" title="Back to Nutrition">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 12H5m7 7-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1>Water Log</h1>
+            </div>
+            <form class="water-entry-form" id="water-entry-form">
+                <label for="water-log-amount">How many oz did you drink?</label>
+                <div class="water-amount-field">
+                    <input id="water-log-amount" name="waterAmount" type="number" min="0.1" step="0.1" inputmode="decimal" required>
+                    <span aria-hidden="true">oz</span>
                 </div>
+                <button type="submit">Submit</button>
+            </form>
+            <section class="water-log-section" aria-labelledby="water-log-list-title">
+                <h2 id="water-log-list-title">Water logs</h2>
+                <p class="water-log-empty" id="water-log-empty">No water logged yet.</p>
+                <ul class="water-log-list" id="water-log-list"></ul>
             </section>
         </section>
 
@@ -223,6 +399,12 @@
                 <path d="M7 3v7m-3-7v4a3 3 0 0 0 6 0V3m-3 7v11m9-18v18m0-18a4 4 0 0 1 4 4v5h-4" />
             </svg>
             <span>Nutrition</span>
+        </button>
+        <button class="dock-button" type="button" data-screen="progress-screen">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 18l5-5 4 3 7-8m0 0h-4m4 0v4" />
+            </svg>
+            <span>Progress</span>
         </button>
     </nav>
 

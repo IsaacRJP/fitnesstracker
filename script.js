@@ -177,8 +177,18 @@ dockButtons.forEach((button) => {
     });
 });
 
-document.querySelectorAll(".meal-entry-button, .meal-back-button").forEach((button) => {
+document.querySelectorAll(".meal-entry-button, .meal-back-button, .water-log-toggle").forEach((button) => {
     button.addEventListener("click", () => {
+        showScreen(screens.find((screen) => screen.id === button.dataset.screen));
+    });
+});
+
+document.querySelectorAll(".settings-option-button").forEach((button) => {
+    button.addEventListener("click", () => {
+        if (button.dataset.screen === "goals-settings-screen") {
+            renderNutritionGoals();
+            nutritionGoalsStatus.textContent = "";
+        }
         showScreen(screens.find((screen) => screen.id === button.dataset.screen));
     });
 });
@@ -253,13 +263,15 @@ function getUsageKey(date) {
 const nutritionGoalsStorageKey = "nutrition-app-goals";
 const nutritionLogStoragePrefix = "nutrition-app-food-logs-";
 const waterLogStoragePrefix = "nutrition-app-water-";
+const waterLogEntriesStoragePrefix = "nutrition-app-water-logs-";
 const nutritionMetricsContainer = document.querySelector("#nutrition-metrics");
 const nutritionGoalsForm = document.querySelector("#nutrition-goals-form");
 const nutritionGoalFields = document.querySelector("#nutrition-goal-fields");
 const nutritionGoalsStatus = document.querySelector("#nutrition-goals-status");
 let nutritionGoals = loadNutritionGoals();
 let currentFoodLogs = loadFoodLogs(selectedDate);
-let currentWaterAmount = loadWaterAmount(selectedDate);
+let currentWaterLogs = loadWaterLogs(selectedDate);
+let currentWaterAmount = getWaterAmount(currentWaterLogs);
 
 function getNutritionLogKey(date) {
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -273,9 +285,39 @@ function getWaterLogKey(date) {
     return `${waterLogStoragePrefix}${date.getFullYear()}-${month}-${day}`;
 }
 
-function loadWaterAmount(date) {
-    const amount = Number(localStorage.getItem(getWaterLogKey(date)) || 0);
-    return Number.isFinite(amount) && amount >= 0 ? amount : 0;
+function getWaterLogEntriesKey(date) {
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${waterLogEntriesStoragePrefix}${date.getFullYear()}-${month}-${day}`;
+}
+
+function getWaterAmount(logs) {
+    return logs.reduce((total, log) => total + log.amount, 0);
+}
+
+function loadWaterLogs(date) {
+    const storedLogs = localStorage.getItem(getWaterLogEntriesKey(date));
+    if (storedLogs !== null) {
+        try {
+            const logs = JSON.parse(storedLogs);
+            return Array.isArray(logs) ? logs.filter((log) => Number.isFinite(log.amount) && log.amount > 0) : [];
+        } catch {
+            return [];
+        }
+    }
+
+    const legacyAmount = Number(localStorage.getItem(getWaterLogKey(date)) || 0);
+    if (Number.isFinite(legacyAmount) && legacyAmount > 0) {
+        return [{ id: `legacy-${date.getTime()}`, amount: legacyAmount, time: "Previously logged" }];
+    }
+    return [];
+}
+
+function saveWaterLogs(date, logs) {
+    localStorage.setItem(getWaterLogEntriesKey(date), JSON.stringify(logs));
+    localStorage.setItem(getWaterLogKey(date), String(getWaterAmount(logs)));
+    currentWaterLogs = logs;
+    currentWaterAmount = getWaterAmount(logs);
 }
 
 function loadNutritionGoals() {
@@ -836,38 +878,567 @@ nutritionGoalsForm.addEventListener("submit", (event) => {
 });
 
 document.querySelector("#settings-open-button").addEventListener("click", () => {
-    renderNutritionGoals();
-    nutritionGoalsStatus.textContent = "";
     showScreen(screens.find((screen) => screen.id === "settings-screen"));
 });
 
-const waterLogToggle = document.querySelector("#water-log-toggle");
-const waterLogControl = document.querySelector("#water-log-control");
+const accountSettingsStorageKey = "nutrition-app-account";
+const accountSettingsForm = document.querySelector("#account-settings-form");
+const accountNameInput = document.querySelector("#account-name");
+const accountEmailInput = document.querySelector("#account-email");
+const accountSettingsStatus = document.querySelector("#account-settings-status");
+
+try {
+    const savedAccount = JSON.parse(localStorage.getItem(accountSettingsStorageKey) || "{}");
+    accountNameInput.value = typeof savedAccount.name === "string" ? savedAccount.name : "";
+    accountEmailInput.value = typeof savedAccount.email === "string" ? savedAccount.email : "";
+} catch {
+    accountNameInput.value = "";
+    accountEmailInput.value = "";
+}
+
+accountSettingsForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    localStorage.setItem(accountSettingsStorageKey, JSON.stringify({
+        name: accountNameInput.value.trim(),
+        email: accountEmailInput.value.trim()
+    }));
+    accountSettingsStatus.textContent = "Account saved.";
+});
+
+const weightSettingsStorageKey = "nutrition-app-weight";
+const bodyWeightHistoryStorageKey = "nutrition-app-weight-history";
+const weightSettingsForm = document.querySelector("#weight-settings-form");
+const currentWeightInput = document.querySelector("#current-weight");
+const weightSettingsStatus = document.querySelector("#weight-settings-status");
+const savedWeight = Number(localStorage.getItem(weightSettingsStorageKey));
+if (Number.isFinite(savedWeight) && savedWeight > 0) {
+    currentWeightInput.value = String(savedWeight);
+}
+
+let bodyWeightHistory = [];
+try {
+    const parsedHistory = JSON.parse(localStorage.getItem(bodyWeightHistoryStorageKey) || "[]");
+    bodyWeightHistory = Array.isArray(parsedHistory) ? parsedHistory : [];
+} catch {
+    bodyWeightHistory = [];
+}
+if (bodyWeightHistory.length === 0 && Number.isFinite(savedWeight) && savedWeight > 0) {
+    bodyWeightHistory = [{ dateTime: new Date().toISOString(), weight: savedWeight }];
+    localStorage.setItem(bodyWeightHistoryStorageKey, JSON.stringify(bodyWeightHistory));
+}
+
+weightSettingsForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const weight = Number(currentWeightInput.value);
+    if (!Number.isFinite(weight) || weight <= 0) {
+        return;
+    }
+    localStorage.setItem(weightSettingsStorageKey, String(weight));
+    bodyWeightHistory.push({ dateTime: new Date().toISOString(), weight });
+    localStorage.setItem(bodyWeightHistoryStorageKey, JSON.stringify(bodyWeightHistory));
+    renderBodyWeightProgress();
+    weightSettingsStatus.textContent = "Weight saved.";
+});
+
+const workoutStorageKey = "fitness-app-workouts";
+const workoutLogStorageKey = "fitness-app-workout-logs";
+const workoutList = document.querySelector("#workout-list");
+const workoutsEmpty = document.querySelector("#workouts-empty");
+const recentWorkoutList = document.querySelector("#recent-workout-list");
+const recentWorkoutsEmpty = document.querySelector("#recent-workouts-empty");
+const createWorkoutForm = document.querySelector("#create-workout-form");
+const workoutExerciseFields = document.querySelector("#workout-exercise-fields");
+const workoutNameInput = document.querySelector("#workout-name");
+const workoutCategoryInput = document.querySelector("#workout-category");
+const createWorkoutStatus = document.querySelector("#create-workout-status");
+const logWorkoutForm = document.querySelector("#log-workout-form");
+const workoutLogExercises = document.querySelector("#workout-log-exercises");
+const logWorkoutStatus = document.querySelector("#log-workout-status");
+let savedWorkouts = [];
+let workoutLogs = [];
+let loggingWorkoutId = null;
+
+try {
+    const parsedWorkouts = JSON.parse(localStorage.getItem(workoutStorageKey) || "[]");
+    savedWorkouts = Array.isArray(parsedWorkouts) ? parsedWorkouts : [];
+} catch {
+    savedWorkouts = [];
+}
+try {
+    const parsedLogs = JSON.parse(localStorage.getItem(workoutLogStorageKey) || "[]");
+    workoutLogs = Array.isArray(parsedLogs) ? parsedLogs : [];
+} catch {
+    workoutLogs = [];
+}
+
+function persistWorkouts() {
+    localStorage.setItem(workoutStorageKey, JSON.stringify(savedWorkouts));
+}
+
+function persistWorkoutLogs() {
+    localStorage.setItem(workoutLogStorageKey, JSON.stringify(workoutLogs));
+}
+
+function createWorkoutExerciseField(exercise = {}) {
+    const row = document.createElement("div");
+    row.className = "workout-exercise-row";
+    row.innerHTML = `
+        <label>Exercise name<input class="exercise-name" type="text" maxlength="80" required></label>
+        <label>Weight (lb)<input class="exercise-weight" type="number" min="0" step="0.5" inputmode="decimal"></label>
+        <label>Reps<input class="exercise-reps" type="number" min="1" step="1" inputmode="numeric"></label>
+        <label>Sets<input class="exercise-sets" type="number" min="1" step="1" inputmode="numeric"></label>
+        <button class="remove-exercise" type="button">Remove</button>
+    `;
+    row.querySelector(".exercise-name").value = exercise.name || "";
+    row.querySelector(".exercise-weight").value = exercise.weight ?? "";
+    row.querySelector(".exercise-reps").value = exercise.reps ?? "";
+    row.querySelector(".exercise-sets").value = exercise.sets ?? "";
+    row.querySelector(".remove-exercise").addEventListener("click", () => row.remove());
+    workoutExerciseFields.appendChild(row);
+}
+
+document.querySelector("#create-workout-open").addEventListener("click", () => {
+    workoutNameInput.value = "";
+    workoutCategoryInput.value = "Strength";
+    workoutExerciseFields.replaceChildren();
+    createWorkoutExerciseField();
+    createWorkoutStatus.textContent = "";
+    showScreen(document.querySelector("#create-workout-screen"));
+});
+
+document.querySelector("#add-workout-exercise").addEventListener("click", () => createWorkoutExerciseField());
+
+createWorkoutForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const exercises = Array.from(workoutExerciseFields.querySelectorAll(".workout-exercise-row")).map((row) => ({
+        name: row.querySelector(".exercise-name").value.trim(),
+        weight: Number(row.querySelector(".exercise-weight").value) || 0,
+        reps: Number(row.querySelector(".exercise-reps").value) || 0,
+        sets: Number(row.querySelector(".exercise-sets").value) || 0
+    })).filter((exercise) => exercise.name);
+    if (!workoutNameInput.value.trim() || exercises.length === 0) {
+        createWorkoutStatus.textContent = "Add a workout name and at least one exercise.";
+        return;
+    }
+    savedWorkouts.push({
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        name: workoutNameInput.value.trim(),
+        category: workoutCategoryInput.value,
+        exercises
+    });
+    persistWorkouts();
+    renderFitness();
+    showScreen(document.querySelector("#fitness-screen"));
+});
+
+function formatWorkoutDate(dateTime) {
+    const date = new Date(dateTime);
+    if (Number.isNaN(date.getTime())) return "Unknown date";
+    return date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+
+function renderFitness() {
+    workoutList.replaceChildren();
+    workoutsEmpty.hidden = savedWorkouts.length > 0;
+    savedWorkouts.forEach((workout) => {
+        const card = document.createElement("article");
+        card.className = "workout-card";
+        const heading = document.createElement("div");
+        heading.className = "workout-card-heading";
+        const title = document.createElement("h3");
+        title.textContent = workout.name;
+        const category = document.createElement("span");
+        category.textContent = workout.category;
+        heading.append(title, category);
+        const exerciseSummary = document.createElement("p");
+        exerciseSummary.textContent = workout.exercises.map((exercise) => exercise.name).join(", ");
+        const actions = document.createElement("div");
+        actions.className = "workout-card-actions";
+        const logButton = document.createElement("button");
+        logButton.type = "button";
+        logButton.textContent = "Log workout";
+        logButton.addEventListener("click", () => openWorkoutLog(workout.id));
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "secondary";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", () => {
+            savedWorkouts = savedWorkouts.filter((item) => item.id !== workout.id);
+            persistWorkouts();
+            renderFitness();
+            renderProgress();
+        });
+        actions.append(logButton, deleteButton);
+        card.append(heading, exerciseSummary, actions);
+        workoutList.appendChild(card);
+    });
+
+    recentWorkoutList.replaceChildren();
+    const recentLogs = [...workoutLogs].sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime)).slice(0, 10);
+    recentWorkoutsEmpty.hidden = recentLogs.length > 0;
+    recentLogs.forEach((log) => {
+        const card = document.createElement("article");
+        card.className = "workout-log-card";
+        const title = document.createElement("h3");
+        title.textContent = log.workoutName;
+        const date = document.createElement("span");
+        date.textContent = formatWorkoutDate(log.dateTime);
+        const detail = document.createElement("p");
+        detail.textContent = `${log.exercises.length} exercises`;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => {
+            workoutLogs = workoutLogs.filter((item) => item.id !== log.id);
+            persistWorkoutLogs();
+            renderFitness();
+            renderProgress();
+        });
+        card.append(title, date, detail, remove);
+        recentWorkoutList.appendChild(card);
+    });
+}
+
+function openWorkoutLog(workoutId) {
+    const workout = savedWorkouts.find((item) => item.id === workoutId);
+    if (!workout) return;
+    loggingWorkoutId = workoutId;
+    const now = new Date();
+    document.querySelector("#workout-log-date").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    document.querySelector("#workout-log-time").value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    document.querySelector("#workout-log-notes").value = "";
+    logWorkoutStatus.textContent = "";
+    workoutLogExercises.replaceChildren();
+    workout.exercises.forEach((exercise) => {
+        const card = document.createElement("div");
+        card.className = "workout-log-exercise";
+        card.dataset.name = exercise.name;
+        card.innerHTML = `
+            <h3></h3>
+            <div class="workout-log-fields">
+                <label>Weight (lb)<input class="log-weight" type="number" min="0" step="0.5" inputmode="decimal"></label>
+                <label>Reps<input class="log-reps" type="number" min="0" step="1" inputmode="numeric"></label>
+                <label>Sets<input class="log-sets" type="number" min="0" step="1" inputmode="numeric"></label>
+            </div>
+        `;
+        card.querySelector("h3").textContent = exercise.name;
+        card.querySelector(".log-weight").value = exercise.weight || "";
+        card.querySelector(".log-reps").value = exercise.reps || "";
+        card.querySelector(".log-sets").value = exercise.sets || "";
+        workoutLogExercises.appendChild(card);
+    });
+    showScreen(document.querySelector("#log-workout-screen"));
+}
+
+logWorkoutForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const workout = savedWorkouts.find((item) => item.id === loggingWorkoutId);
+    const date = document.querySelector("#workout-log-date").value;
+    const time = document.querySelector("#workout-log-time").value;
+    if (!workout || !date || !time) return;
+    const exercises = Array.from(workoutLogExercises.querySelectorAll(".workout-log-exercise")).map((card) => ({
+        name: card.dataset.name,
+        weight: Number(card.querySelector(".log-weight").value) || 0,
+        reps: Number(card.querySelector(".log-reps").value) || 0,
+        sets: Number(card.querySelector(".log-sets").value) || 0
+    }));
+    workoutLogs.push({
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        workoutId: workout.id,
+        workoutName: workout.name,
+        dateTime: `${date}T${time}:00`,
+        notes: document.querySelector("#workout-log-notes").value.trim(),
+        exercises
+    });
+    persistWorkoutLogs();
+    renderFitness();
+    renderProgress();
+    showScreen(document.querySelector("#fitness-screen"));
+});
+
+function createProgressStat(label, value) {
+    const stat = document.createElement("div");
+    stat.className = "progress-stat";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const amount = document.createElement("strong");
+    amount.textContent = value;
+    stat.append(name, amount);
+    return stat;
+}
+
+function renderBodyWeightProgress() {
+    const summary = document.querySelector("#body-weight-summary");
+    const history = document.querySelector("#body-weight-history");
+    if (!summary || !history) return;
+
+    const entries = [...bodyWeightHistory]
+        .filter((entry) => Number.isFinite(entry.weight) && entry.weight > 0)
+        .sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
+    summary.replaceChildren();
+    history.replaceChildren();
+    if (entries.length === 0) {
+        summary.innerHTML = "";
+        history.innerHTML = '<p class="fitness-empty">Save your weight in Settings to see body weight progress.</p>';
+        return;
+    }
+
+    const latest = entries[entries.length - 1].weight;
+    const previous = entries.length > 1 ? entries[entries.length - 2].weight : latest;
+    const change = latest - previous;
+    summary.append(
+        createProgressStat("Current weight", `${latest} lb`),
+        createProgressStat("Change", `${change >= 0 ? "+" : ""}${change} lb`)
+    );
+
+    const chart = document.createElement("div");
+    chart.className = "exercise-history-chart";
+    const width = 560;
+    const height = 220;
+    const padding = { top: 16, right: 16, bottom: 34, left: 44 };
+    const values = entries.map((entry) => entry.weight);
+    const minValue = Math.min(...values);
+    const maxValue = Math.max(...values);
+    const range = maxValue - minValue || 1;
+    const chartWidth = width - padding.left - padding.right;
+    const chartHeight = height - padding.top - padding.bottom;
+    const xForIndex = (index) => padding.left + (entries.length === 1
+        ? chartWidth / 2
+        : (index / (entries.length - 1)) * chartWidth);
+    const yForValue = (value) => padding.top + ((maxValue - value) / range) * chartHeight;
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Body weight progress line chart");
+    svg.classList.add("exercise-history-line-chart");
+
+    [0, 0.5, 1].forEach((ratio) => {
+        const y = padding.top + ratio * chartHeight;
+        const gridLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        gridLine.setAttribute("x1", padding.left);
+        gridLine.setAttribute("x2", width - padding.right);
+        gridLine.setAttribute("y1", y);
+        gridLine.setAttribute("y2", y);
+        gridLine.classList.add("exercise-chart-grid-line");
+        svg.appendChild(gridLine);
+
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", padding.left - 8);
+        label.setAttribute("y", y + 4);
+        label.setAttribute("text-anchor", "end");
+        label.classList.add("exercise-chart-axis-label");
+        label.textContent = `${Math.round(maxValue - ratio * range)} lb`;
+        svg.appendChild(label);
+    });
+
+    const points = entries.map((entry, index) => `${xForIndex(index)},${yForValue(entry.weight)}`).join(" ");
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    line.setAttribute("points", points);
+    line.classList.add("exercise-chart-line");
+    svg.appendChild(line);
+
+    entries.forEach((entry, index) => {
+        const x = xForIndex(index);
+        const y = yForValue(entry.weight);
+        const point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        point.setAttribute("cx", x);
+        point.setAttribute("cy", y);
+        point.setAttribute("r", 5);
+        point.classList.add("exercise-chart-point");
+        svg.appendChild(point);
+
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", x);
+        label.setAttribute("y", height - 8);
+        label.setAttribute("text-anchor", "middle");
+        label.classList.add("exercise-chart-axis-label");
+        label.textContent = new Date(entry.dateTime).toLocaleDateString([], { month: "short", day: "numeric" });
+        svg.appendChild(label);
+    });
+
+    chart.appendChild(svg);
+    history.appendChild(chart);
+}
+
+function renderProgress() {
+    renderBodyWeightProgress();
+    const exerciseSelect = document.querySelector("#progress-exercise");
+    const names = [...new Set(workoutLogs.flatMap((log) => log.exercises.map((exercise) => exercise.name)))].sort();
+    const selected = exerciseSelect.value;
+    exerciseSelect.replaceChildren();
+    names.forEach((name) => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        exerciseSelect.appendChild(option);
+    });
+    if (names.includes(selected)) exerciseSelect.value = selected;
+    if (names.length === 0) {
+        exerciseSelect.disabled = true;
+        document.querySelector("#progress-summary").replaceChildren();
+        document.querySelector("#exercise-history").innerHTML = '<p class="fitness-empty">Log a workout with exercises to see progress.</p>';
+        return;
+    }
+    exerciseSelect.disabled = false;
+    const exerciseName = exerciseSelect.value;
+    const entries = workoutLogs
+        .map((log) => ({ log, exercise: log.exercises.find((item) => item.name === exerciseName) }))
+        .filter((entry) => entry.exercise)
+        .sort((a, b) => new Date(a.log.dateTime) - new Date(b.log.dateTime));
+    const weights = entries.map((entry) => entry.exercise.weight).filter((weight) => weight > 0);
+    const latest = weights.length ? weights[weights.length - 1] : 0;
+    const previous = weights.length > 1 ? weights[weights.length - 2] : latest;
+    const change = latest - previous;
+    const summary = document.querySelector("#progress-summary");
+    summary.replaceChildren(
+        createProgressStat("Latest weight", `${latest || 0} lb`),
+        createProgressStat("Change", `${change >= 0 ? "+" : ""}${change} lb`),
+        createProgressStat("Sessions", String(entries.length))
+    );
+    const history = document.querySelector("#exercise-history");
+    history.replaceChildren();
+    const chart = document.createElement("div");
+    chart.className = "exercise-history-chart";
+    const chartEntries = entries.filter((entry) => entry.exercise.weight > 0);
+    if (chartEntries.length === 0) {
+        history.innerHTML = '<p class="fitness-empty">No weight values logged for this exercise.</p>';
+        return;
+    }
+
+    const width = 560;
+    const height = 220;
+    const padding = { top: 16, right: 16, bottom: 34, left: 44 };
+    const chartWeights = chartEntries.map((entry) => entry.exercise.weight);
+    const minWeight = Math.min(...chartWeights);
+    const maxWeight = Math.max(...chartWeights);
+    const weightRange = maxWeight - minWeight || 1;
+    const chartWidth = width - padding.left - padding.right;
+    const chartHeight = height - padding.top - padding.bottom;
+    const xForIndex = (index) => padding.left + (chartEntries.length === 1
+        ? chartWidth / 2
+        : (index / (chartEntries.length - 1)) * chartWidth);
+    const yForWeight = (weight) => padding.top + ((maxWeight - weight) / weightRange) * chartHeight;
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", `${exerciseName} weight history line chart`);
+    svg.classList.add("exercise-history-line-chart");
+
+    [0, 0.5, 1].forEach((ratio) => {
+        const y = padding.top + ratio * chartHeight;
+        const gridLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        gridLine.setAttribute("x1", padding.left);
+        gridLine.setAttribute("x2", width - padding.right);
+        gridLine.setAttribute("y1", y);
+        gridLine.setAttribute("y2", y);
+        gridLine.classList.add("exercise-chart-grid-line");
+        svg.appendChild(gridLine);
+
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", padding.left - 8);
+        label.setAttribute("y", y + 4);
+        label.setAttribute("text-anchor", "end");
+        label.classList.add("exercise-chart-axis-label");
+        label.textContent = `${Math.round(maxWeight - ratio * weightRange)} lb`;
+        svg.appendChild(label);
+    });
+
+    const points = chartEntries.map((entry, index) => {
+        const x = xForIndex(index);
+        const y = yForWeight(entry.exercise.weight);
+        return `${x},${y}`;
+    }).join(" ");
+
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    line.setAttribute("points", points);
+    line.classList.add("exercise-chart-line");
+    svg.appendChild(line);
+
+    chartEntries.forEach((entry, index) => {
+        const x = xForIndex(index);
+        const y = yForWeight(entry.exercise.weight);
+        const point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        point.setAttribute("cx", x);
+        point.setAttribute("cy", y);
+        point.setAttribute("r", 5);
+        point.classList.add("exercise-chart-point");
+        point.setAttribute("aria-label", `${entry.exercise.weight} lb on ${new Date(entry.log.dateTime).toLocaleDateString()}`);
+        svg.appendChild(point);
+
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", x);
+        label.setAttribute("y", height - 8);
+        label.setAttribute("text-anchor", "middle");
+        label.classList.add("exercise-chart-axis-label");
+        label.textContent = new Date(entry.log.dateTime).toLocaleDateString([], { month: "short", day: "numeric" });
+        svg.appendChild(label);
+    });
+
+    chart.appendChild(svg);
+    history.appendChild(chart);
+}
+
+document.querySelector("#progress-exercise").addEventListener("change", renderProgress);
+document.querySelector('.dock-button[data-screen="progress-screen"]').addEventListener("click", renderProgress);
+renderFitness();
+renderProgress();
+renderBodyWeightProgress();
+
 const waterLogAmount = document.querySelector("#water-log-amount");
-const waterLogOutput = document.querySelector("#water-log-output");
-const waterLogSubmit = document.querySelector("#water-log-submit");
+const waterEntryForm = document.querySelector("#water-entry-form");
+const waterLogList = document.querySelector("#water-log-list");
+const waterLogEmpty = document.querySelector("#water-log-empty");
 
-waterLogToggle.addEventListener("click", () => {
-    const shouldOpen = waterLogControl.hidden;
-    waterLogControl.hidden = !shouldOpen;
-    waterLogToggle.setAttribute("aria-expanded", String(shouldOpen));
-});
+function renderWaterLogs() {
+    waterLogList.replaceChildren();
+    waterLogEmpty.hidden = currentWaterLogs.length > 0;
 
-waterLogAmount.addEventListener("input", () => {
+    currentWaterLogs.forEach((log) => {
+        const item = document.createElement("li");
+        const details = document.createElement("div");
+        const amount = document.createElement("strong");
+        const time = document.createElement("span");
+        const removeButton = document.createElement("button");
+
+        amount.textContent = `${formatNutritionAmount(log.amount)} oz`;
+        time.textContent = log.time || "Time unavailable";
+        removeButton.type = "button";
+        removeButton.textContent = "Remove";
+        removeButton.setAttribute("aria-label", `Remove ${formatNutritionAmount(log.amount)} ounce water log`);
+        removeButton.addEventListener("click", () => {
+            saveWaterLogs(selectedDate, currentWaterLogs.filter((entry) => entry.id !== log.id));
+            renderWaterLogs();
+            renderNutritionOverview();
+        });
+
+        details.append(amount, time);
+        item.append(details, removeButton);
+        waterLogList.appendChild(item);
+    });
+}
+
+waterEntryForm.addEventListener("submit", (event) => {
+    event.preventDefault();
     const amount = Number(waterLogAmount.value);
-    waterLogOutput.textContent = `${amount} oz`;
-    waterLogSubmit.textContent = `Add ${amount} oz`;
+    if (!Number.isFinite(amount) || amount <= 0) {
+        return;
+    }
+
+    const now = new Date();
+    currentWaterLogs = [...currentWaterLogs, {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        amount,
+        time: now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+    }];
+    saveWaterLogs(selectedDate, currentWaterLogs);
+    waterEntryForm.reset();
+    renderWaterLogs();
+    renderNutritionOverview();
 });
 
-waterLogSubmit.addEventListener("click", () => {
-    currentWaterAmount += Number(waterLogAmount.value);
-    localStorage.setItem(getWaterLogKey(selectedDate), String(currentWaterAmount));
-    renderNutritionOverview();
-    waterLogSubmit.textContent = "Water logged";
-    window.setTimeout(() => {
-        waterLogSubmit.textContent = `Add ${waterLogAmount.value} oz`;
-    }, 900);
-});
+document.querySelector("#water-log-toggle").addEventListener("click", renderWaterLogs);
 
 const isNewStreakDay = localStorage.getItem(getUsageKey(today)) !== "1";
 localStorage.setItem(getUsageKey(today), "1");
@@ -948,7 +1519,9 @@ function renderCalendar() {
 
             selectedDate = date;
             currentFoodLogs = loadFoodLogs(selectedDate);
-            currentWaterAmount = loadWaterAmount(selectedDate);
+            currentWaterLogs = loadWaterLogs(selectedDate);
+            currentWaterAmount = getWaterAmount(currentWaterLogs);
+            renderWaterLogs();
             renderFoodLogs();
             renderNutritionOverview();
             updateSelectedDateLabel();
