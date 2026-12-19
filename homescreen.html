@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Nutrition App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main>
+        <div class="today-row">
+            <div class="today-label">Today</div>
+            <button class="calendar-open-button" type="button" aria-label="Open calendar" title="Open calendar">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 3v4m8-4v4M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1z" />
+                </svg>
+            </button>
+        </div>
+
+        <section class="screen app-page" id="home-screen">
+            <h1>Home</h1>
+            <p>Your daily nutrition overview</p>
+            <section class="nutrition-dashboard card" aria-labelledby="nutrition-dashboard-title">
+                <div class="nutrition-dashboard-heading">
+                    <h2 id="nutrition-dashboard-title">Daily intake</h2>
+                    <p>Food logs automatically update these totals.</p>
+                </div>
+                <div class="nutrition-metrics" id="nutrition-metrics"></div>
+            </section>
+        </section>
+
+        <section class="screen app-page" id="fitness-screen" hidden>
+            <h1>Fitness</h1>
+            <p>Your fitness activity</p>
+        </section>
+
+        <section class="screen settings-screen" id="settings-screen" hidden>
+            <div class="meal-screen-heading">
+                <button class="meal-back-button" type="button" data-screen="home-screen" aria-label="Back to Home" title="Back to Home">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 12H5m7 7-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1>Settings</h1>
+            </div>
+            <p>Set your daily nutrition goals.</p>
+            <form class="settings-card card" id="nutrition-goals-form">
+                <div class="nutrition-goal-fields" id="nutrition-goal-fields"></div>
+                <p class="settings-status" id="nutrition-goals-status" aria-live="polite"></p>
+                <button type="submit">Save goals</button>
+            </form>
+        </section>
+
+        <section class="screen app-page" id="nutrition-screen" hidden>
+            <h1>Nutrition</h1>
+            <p>Your daily food journal</p>
+
+            <section class="card">
+                <h2>Today's Meals</h2>
+                <button class="meal-entry-button" type="button" data-screen="breakfast-screen">Breakfast</button>
+                <button class="meal-entry-button" type="button" data-screen="lunch-screen">Lunch</button>
+                <button class="meal-entry-button" type="button" data-screen="dinner-screen">Dinner</button>
+                <button class="meal-entry-button" type="button" data-screen="snack-screen">Snack</button>
+                <button class="water-log-toggle" id="water-log-toggle" type="button" aria-expanded="false">Log water</button>
+                <div class="water-log-control" id="water-log-control" hidden>
+                    <label for="water-log-amount">Water amount
+                        <output id="water-log-output" for="water-log-amount">8 oz</output>
+                    </label>
+                    <input id="water-log-amount" type="range" min="1" max="64" step="1" value="8">
+                    <button id="water-log-submit" type="button">Add 8 oz</button>
+                </div>
+            </section>
+        </section>
+
+        <section class="screen calendar-screen" id="calendar-screen" hidden>
+            <div class="meal-screen-heading">
+                <button class="meal-back-button calendar-back-button" type="button" data-screen="nutrition-screen" aria-label="Back to Nutrition" title="Back to Nutrition">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 12H5m7 7-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1>Calendar</h1>
+            </div>
+            <section class="calendar-card" aria-label="Choose a date">
+                <div class="calendar-month-controls">
+                    <button class="calendar-month-button" type="button" data-month-offset="-1" aria-label="Previous month">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m15 18-6-6 6-6" />
+                        </svg>
+                    </button>
+                    <h2 id="calendar-month"></h2>
+                    <button class="calendar-month-button" type="button" data-month-offset="1" aria-label="Next month">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m9 18 6-6-6-6" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="calendar-weekdays" aria-hidden="true">
+                    <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                </div>
+                <div class="calendar-days" id="calendar-days" role="group" aria-label="Select a date"></div>
+                <p class="calendar-selection" id="calendar-selection" aria-live="polite"></p>
+            </section>
+        </section>
+
+        <section class="screen food-history-screen" id="food-history-screen" hidden>
+            <div class="meal-screen-heading">
+                <button class="meal-back-button food-history-back-button" type="button" data-screen="nutrition-screen" aria-label="Back to meal" title="Back to meal">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 12H5m7 7-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1>Saved foods</h1>
+            </div>
+            <p class="food-history-context" id="food-history-context"></p>
+            <label class="food-history-search" for="food-history-search">
+                <span>Search foods</span>
+                <input id="food-history-search" type="search" placeholder="Search by name" autocomplete="off">
+            </label>
+            <section class="food-history-section" aria-label="Previously used foods">
+                <p class="food-history-empty">Foods you log will appear here for reuse.</p>
+                <ul class="food-history-list" id="food-history-list"></ul>
+                <p class="food-history-status" id="food-history-status" aria-live="polite"></p>
+            </section>
+        </section>
+
+        <section class="screen create-meal-screen" id="create-meal-screen" hidden>
+            <div class="meal-screen-heading">
+                <button class="meal-back-button create-meal-back-button" type="button" data-screen="food-history-screen" aria-label="Back to Saved foods" title="Back to Saved foods">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 12H5m7 7-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1>Create meal</h1>
+            </div>
+            <form class="create-meal-form" id="create-meal-form">
+                <label class="create-meal-name-field" for="create-meal-name">Meal name
+                    <input id="create-meal-name" name="mealName" type="text" maxlength="80" required>
+                </label>
+                <label class="create-meal-search" for="create-meal-search">
+                    <span>Search saved foods</span>
+                    <input id="create-meal-search" type="search" placeholder="Search by name" autocomplete="off">
+                </label>
+                <p class="create-meal-quantity-help">Set quantity to 1 for the saved amount, or adjust it to scale nutrition. Use 0 to leave a food out.</p>
+                <section class="create-meal-ingredients-section" aria-label="Choose meal ingredients">
+                    <p class="create-meal-empty">Foods you log will appear here for reuse.</p>
+                    <ul class="create-meal-ingredients" id="create-meal-ingredients"></ul>
+                </section>
+                <section class="create-meal-nutrition" aria-labelledby="create-meal-nutrition-title">
+                    <h2 id="create-meal-nutrition-title">Combined nutrition</h2>
+                    <div class="create-meal-totals" id="create-meal-totals" aria-live="polite"></div>
+                </section>
+                <p class="create-meal-status" id="create-meal-status" aria-live="polite"></p>
+                <button type="submit">Create meal</button>
+            </form>
+        </section>
+
+        <div id="meal-screens"></div>
+    </main>
+
+    <div class="top-actions">
+        <button class="settings-open-button" id="settings-open-button" type="button" aria-label="Open settings" title="Open settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 6h6m4 0h6M4 12h2m4 0h10M4 18h10m4 0h2" />
+                <circle cx="12" cy="6" r="2" />
+                <circle cx="8" cy="12" r="2" />
+                <circle cx="16" cy="18" r="2" />
+            </svg>
+        </button>
+        <div class="streak-indicator" id="streak-indicator" role="img" aria-label="0 day streak">
+            <span class="streak-flame" id="streak-flame" aria-hidden="true"></span>
+            <span class="streak-count" id="streak-count">0</span>
+        </div>
+    </div>
+
+    <template id="meal-screen-template">
+        <section class="screen meal-screen" hidden>
+            <div class="meal-screen-heading">
+                <button class="meal-back-button" type="button" data-screen="nutrition-screen" aria-label="Back to Nutrition" title="Back to Nutrition">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 12H5m7 7-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1></h1>
+            </div>
+            <p></p>
+            <form class="food-entry-form">
+                <h2>Log a food</h2>
+                <label class="food-name-field" for="food-name">Food name
+                    <input id="food-name" name="foodName" type="text" maxlength="80" required>
+                </label>
+                <div class="food-entry-nutrients"></div>
+                <button type="submit">Add food</button>
+            </form>
+            <button class="food-history-open-button" type="button">Saved foods</button>
+            <button class="create-meal-open-button" type="button">Create meal</button>
+            <section class="food-log-section" aria-label="Logged foods">
+                <h2>Logged foods</h2>
+                <p class="food-log-empty">No foods logged for this meal yet.</p>
+                <ul class="food-log-list"></ul>
+            </section>
+        </section>
+    </template>
+
+    <nav class="app-dock" aria-label="App navigation">
+        <span class="dock-indicator" aria-hidden="true"></span>
+        <button class="dock-button" type="button" data-screen="home-screen" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />
+            </svg>
+            <span>Home</span>
+        </button>
+        <button class="dock-button" type="button" data-screen="fitness-screen">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6.5 6.5v11m-3-8v5m17-5v5m-3-8v11M3.5 12h17" />
+            </svg>
+            <span>Fitness</span>
+        </button>
+        <button class="dock-button" type="button" data-screen="nutrition-screen">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 3v7m-3-7v4a3 3 0 0 0 6 0V3m-3 7v11m9-18v18m0-18a4 4 0 0 1 4 4v5h-4" />
+            </svg>
+            <span>Nutrition</span>
+        </button>
+    </nav>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

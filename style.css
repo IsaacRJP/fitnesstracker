@@ -1,0 +1,1065 @@
+:root {
+    --color-text: #f5f0e8;
+    --color-background: #17191f;
+    --color-primary: #e6b866;
+    --color-secondary: #282b33;
+    --color-accent: #e98968;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding-bottom: 110px;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: Arial, sans-serif;
+}
+
+main {
+    width: 100%;
+    max-width: 600px;
+    margin: auto;
+    padding: 28px 20px 20px;
+}
+
+.screen[hidden] {
+    display: none;
+}
+
+.top-actions {
+    position: fixed;
+    z-index: 2;
+    top: 16px;
+    right: max(16px, calc((100vw - 600px) / 2 + 20px));
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.settings-open-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 10px;
+    margin: 0;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 50%;
+    background: rgb(40 43 51 / 64%);
+    color: var(--color-text);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 24%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.settings-open-button svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.streak-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 56px;
+    padding: 8px 10px;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 999px;
+    background: rgb(40 43 51 / 64%);
+    color: rgb(255 255 255 / 65%);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 24%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.streak-indicator.is-lit {
+    color: var(--color-accent);
+    box-shadow: 0 0 16px rgb(233 137 104 / 30%);
+}
+
+.streak-indicator.streak-updated {
+    position: relative;
+    z-index: 3;
+    transform-origin: center;
+    animation: streak-day-update 3400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.streak-indicator.is-lit.streak-updated {
+    animation:
+        streak-day-update 3400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        streak-glow-pulse 408ms ease-in-out 2176ms 3;
+}
+
+@keyframes streak-day-update {
+    0% {
+        transform: translate(0, 0) scale(1) rotate(0);
+    }
+
+    20% {
+        transform: translate(-35vw, 25vh) scale(3.2) rotate(0);
+    }
+
+    23% {
+        transform: translate(calc(-35vw - 8px), 25vh) scale(3.2) rotate(-9deg);
+    }
+
+    26% {
+        transform: translate(calc(-35vw + 8px), 25vh) scale(3.2) rotate(9deg);
+    }
+
+    29% {
+        transform: translate(calc(-35vw - 6px), 25vh) scale(3.2) rotate(-6deg);
+    }
+
+    32% {
+        transform: translate(calc(-35vw + 5px), 25vh) scale(3.2) rotate(5deg);
+        animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    64%,
+    100% {
+        transform: translate(0, 0) scale(1) rotate(0);
+    }
+}
+
+@keyframes streak-glow-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 16px rgb(233 137 104 / 30%);
+    }
+
+    50% {
+        box-shadow: 0 0 24px 4px rgb(233 137 104 / 70%);
+    }
+}
+
+.streak-flame svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.streak-count {
+    min-width: 12px;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.meal-screen {
+    padding-top: 12px;
+}
+
+.meal-screen-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.meal-screen-heading h1 {
+    margin: 0;
+}
+
+.meal-back-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    min-height: 48px;
+    padding: 10px;
+    margin: 0;
+    background: var(--color-secondary);
+    color: var(--color-text);
+}
+
+.meal-back-button svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+.screen-enter-from-right {
+    animation: swipe-in-from-right 260ms ease-out both;
+}
+
+.screen-enter-from-left {
+    animation: swipe-in-from-left 260ms ease-out both;
+}
+
+@keyframes swipe-in-from-right {
+    from {
+        opacity: 0;
+        transform: translateX(28px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes swipe-in-from-left {
+    from {
+        opacity: 0;
+        transform: translateX(-28px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.today-label {
+    color: var(--color-accent);
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.today-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.calendar-open-button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    min-height: 36px;
+    padding: 8px;
+    margin: 0;
+    background: var(--color-secondary);
+    color: var(--color-accent);
+}
+
+.calendar-open-button svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.calendar-card {
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--color-secondary);
+}
+
+.calendar-month-controls {
+    display: grid;
+    grid-template-columns: 40px 1fr 40px;
+    align-items: center;
+}
+
+.calendar-month-controls h2 {
+    margin: 0;
+    text-align: center;
+    font-size: 18px;
+}
+
+.calendar-month-button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    min-height: 40px;
+    padding: 8px;
+    margin: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--color-text);
+}
+
+.calendar-month-button svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+.calendar-month-button:disabled,
+.calendar-day:disabled {
+    color: rgb(255 255 255 / 55%);
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.calendar-weekdays,
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    text-align: center;
+}
+
+.calendar-weekdays {
+    margin-top: 16px;
+    color: rgb(255 255 255 / 75%);
+    font-size: 12px;
+}
+
+.calendar-weekdays span {
+    padding: 8px 0;
+}
+
+.calendar-days {
+    margin-top: 4px;
+}
+
+.calendar-empty,
+.calendar-day {
+    aspect-ratio: 1;
+    width: min(100%, 44px);
+    justify-self: center;
+}
+
+.calendar-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1;
+}
+
+.calendar-streak-icon {
+    display: block;
+    width: 10px;
+    height: 10px;
+    margin-top: 1px;
+    color: rgb(255 255 255 / 55%);
+    fill: currentColor;
+}
+
+.calendar-streak-icon.is-lit {
+    color: var(--color-accent);
+}
+
+.calendar-day:hover {
+    background: rgb(255 255 255 / 10%);
+}
+
+.calendar-day:disabled:hover {
+    background: transparent;
+}
+
+.calendar-day.is-selected {
+    background: var(--color-primary);
+    color: var(--color-background);
+}
+
+.calendar-day.is-today:not(.is-selected) {
+    outline: 1px solid var(--color-accent);
+    outline-offset: -2px;
+}
+
+.calendar-selection {
+    margin: 16px 0 0;
+    color: rgb(255 255 255 / 75%);
+    font-size: 14px;
+    text-align: center;
+}
+
+.card {
+    background: var(--color-secondary);
+    padding: 20px;
+    border-radius: 16px;
+}
+
+.nutrition-dashboard {
+    margin-top: 24px;
+}
+
+.nutrition-dashboard-heading h2 {
+    margin: 0;
+}
+
+.nutrition-dashboard-heading p {
+    margin: 8px 0 0;
+    color: rgb(255 255 255 / 70%);
+    font-size: 14px;
+}
+
+.nutrition-metrics {
+    margin-top: 18px;
+}
+
+.nutrition-metric {
+    padding: 14px 0;
+    border-top: 1px solid rgb(255 255 255 / 10%);
+}
+
+.nutrition-metric:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.nutrition-metric-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.nutrition-metric-heading label {
+    font-weight: bold;
+}
+
+.nutrition-metric-value {
+    color: rgb(255 255 255 / 75%);
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.water-log-control {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 6%);
+}
+
+.water-log-control label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: bold;
+}
+
+.water-log-control input {
+    width: 100%;
+    accent-color: var(--color-primary);
+}
+
+.nutrition-slider {
+    display: block;
+    width: 100%;
+    height: 20px;
+    padding: 0;
+    margin: 8px 0 0;
+    appearance: none;
+    background: transparent;
+    cursor: default;
+    opacity: 1;
+}
+
+.nutrition-slider:disabled {
+    cursor: default;
+}
+
+.nutrition-slider::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(
+        to right,
+        var(--color-primary) 0%,
+        var(--color-primary) var(--progress),
+        rgb(255 255 255 / 20%) var(--progress),
+        rgb(255 255 255 / 20%) 100%
+    );
+}
+
+.nutrition-slider::-moz-range-track {
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(
+        to right,
+        var(--color-primary) 0%,
+        var(--color-primary) var(--progress),
+        rgb(255 255 255 / 20%) var(--progress),
+        rgb(255 255 255 / 20%) 100%
+    );
+}
+
+.nutrition-slider::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    margin-top: -5px;
+    border: 2px solid var(--color-background);
+    border-radius: 50%;
+    appearance: none;
+    background: var(--color-primary);
+}
+
+.nutrition-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--color-background);
+    border-radius: 50%;
+    background: var(--color-primary);
+}
+
+.food-entry-form {
+    display: grid;
+    gap: 14px;
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--color-secondary);
+}
+
+.food-entry-form h2,
+.food-log-section h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.food-name-field,
+.food-entry-nutrients label {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.food-entry-nutrients {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.food-entry-form input {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 8px;
+    background: var(--color-background);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.food-entry-form input:focus-visible,
+.nutrition-goal-field input:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.food-entry-form button {
+    margin: 0;
+}
+
+.food-history-open-button,
+.create-meal-open-button {
+    min-height: 48px;
+    margin: 12px 0 0;
+    border: 1px solid rgb(255 255 255 / 12%);
+    background: var(--color-secondary);
+    color: var(--color-text);
+}
+
+.create-meal-open-button {
+    margin-top: 8px;
+}
+
+.food-history-section {
+    margin-top: 24px;
+}
+
+.food-history-search,
+.create-meal-search,
+.create-meal-name-field {
+    display: grid;
+    gap: 8px;
+    margin-top: 20px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.create-meal-name-field {
+    margin-top: 0;
+}
+
+.food-history-search input,
+.create-meal-search input,
+.create-meal-name-field input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 10px;
+    background: var(--color-secondary);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.food-history-search input:focus-visible,
+.create-meal-search input:focus-visible,
+.create-meal-name-field input:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.food-history-empty {
+    color: rgb(255 255 255 / 70%);
+    font-size: 14px;
+}
+
+.food-history-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.food-history-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 12px;
+    background: var(--color-secondary);
+}
+
+.food-history-details {
+    min-width: 0;
+}
+
+.food-history-name-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.food-history-details strong {
+    overflow-wrap: anywhere;
+}
+
+.food-history-details p {
+    margin: 4px 0 0;
+    color: rgb(255 255 255 / 70%);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.food-history-add-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: var(--color-background);
+    font-size: 24px;
+    line-height: 1;
+    font-weight: bold;
+}
+
+.food-history-menu {
+    position: relative;
+    flex: none;
+}
+
+.food-history-menu-button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: rgb(255 255 255 / 75%);
+    font-size: 16px;
+    line-height: 1;
+    letter-spacing: 1px;
+}
+
+.food-history-menu-button:hover,
+.food-history-menu-button:focus-visible {
+    background: rgb(255 255 255 / 12%);
+    color: #fff;
+}
+
+.food-history-menu-popup {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 20;
+    min-width: 140px;
+    padding: 6px;
+    border: 1px solid rgb(255 255 255 / 12%);
+    border-radius: 8px;
+    background: #202020;
+    box-shadow: 0 8px 20px rgb(0 0 0 / 35%);
+}
+
+.food-history-remove-option {
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #fff;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.food-history-remove-option:hover,
+.food-history-remove-option:focus-visible {
+    background: rgb(255 255 255 / 12%);
+}
+
+.create-meal-form {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--color-secondary);
+}
+
+.create-meal-ingredients-section {
+    min-width: 0;
+}
+
+.create-meal-quantity-help {
+    margin: 0;
+    color: rgb(255 255 255 / 70%);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.create-meal-empty {
+    color: rgb(255 255 255 / 70%);
+    font-size: 14px;
+}
+
+.create-meal-ingredients {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.create-meal-ingredient {
+    padding: 12px;
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 12px;
+    background: var(--color-background);
+}
+
+.create-meal-ingredient-content {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.create-meal-quantity {
+    display: grid;
+    flex: none;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.create-meal-quantity input {
+    width: 84px;
+    min-height: 40px;
+    padding: 8px;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 8px;
+    background: var(--color-secondary);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.create-meal-quantity input:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.create-meal-ingredient-details {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.create-meal-ingredient-details strong {
+    overflow-wrap: anywhere;
+}
+
+.create-meal-ingredient-summary {
+    color: rgb(255 255 255 / 70%);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.create-meal-nutrition h2 {
+    margin: 0 0 10px;
+    font-size: 18px;
+}
+
+.create-meal-totals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+}
+
+.create-meal-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: rgb(255 255 255 / 75%);
+    font-size: 13px;
+}
+
+.create-meal-total output {
+    color: var(--color-text);
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.create-meal-status {
+    min-height: 20px;
+    margin: 0;
+    color: var(--color-accent);
+    font-size: 14px;
+}
+
+.create-meal-form button {
+    margin: 0;
+}
+
+.food-log-section {
+    margin-top: 24px;
+}
+
+.food-log-section h2 {
+    margin-bottom: 12px;
+}
+
+.food-log-empty {
+    color: rgb(255 255 255 / 70%);
+    font-size: 14px;
+}
+
+.food-log-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.food-log-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 12px;
+    background: var(--color-secondary);
+}
+
+.food-log-details {
+    min-width: 0;
+}
+
+.food-log-details strong {
+    overflow-wrap: anywhere;
+}
+
+.food-log-details p {
+    margin: 4px 0 0;
+    color: rgb(255 255 255 / 70%);
+    font-size: 13px;
+}
+
+.food-log-remove {
+    display: grid;
+    flex: none;
+    width: auto;
+    min-height: 40px;
+    place-items: center;
+    padding: 8px 12px;
+    margin: 0;
+    border: 1px solid rgb(255 255 255 / 16%);
+    background: transparent;
+    color: var(--color-text);
+    font-size: 14px;
+}
+
+.settings-card {
+    margin-top: 20px;
+}
+
+.nutrition-goal-fields {
+    display: grid;
+    gap: 12px;
+}
+
+.nutrition-goal-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(84px, 120px) auto;
+    align-items: center;
+    gap: 12px;
+}
+
+.nutrition-goal-field input {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 8px;
+    background: var(--color-background);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.nutrition-goal-field span {
+    min-width: 28px;
+    color: rgb(255 255 255 / 70%);
+}
+
+.settings-status {
+    min-height: 20px;
+    margin: 16px 0 8px;
+    color: var(--color-accent);
+    font-size: 14px;
+}
+
+button {
+    width: 100%;
+    min-height: 48px;
+    padding: 14px;
+    margin-bottom: 10px;
+    background: var(--color-primary);
+    color: var(--color-background);
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.app-dock {
+    position: fixed;
+    z-index: 1;
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    left: 16px;
+    display: flex;
+    justify-content: space-around;
+    width: min(100% - 32px, 420px);
+    margin: 0 auto;
+    padding: 10px;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 24px;
+    background: rgb(40 43 51 / 64%);
+    box-shadow: 0 8px 28px rgb(0 0 0 / 30%);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+.dock-indicator {
+    position: absolute;
+    top: 10px;
+    left: 0;
+    z-index: 0;
+    height: 58px;
+    border-radius: 16px;
+    background: rgb(233 137 104 / 16%);
+    pointer-events: none;
+    transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1), width 280ms ease;
+}
+
+.dock-button {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 58px;
+    padding: 6px 4px;
+    margin: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: rgb(255 255 255 / 75%);
+    font-size: 12px;
+    transition: color 180ms ease;
+}
+
+.dock-button[aria-current="page"] {
+    color: var(--color-accent);
+}
+
+.dock-button svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.dock-button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .screen-enter-from-left,
+    .screen-enter-from-right {
+        animation: none;
+    }
+
+    .streak-indicator.streak-updated {
+        animation: none;
+    }
+
+    .streak-indicator.is-lit.streak-updated {
+        animation: none;
+    }
+
+    .dock-indicator,
+    .dock-button {
+        transition: none;
+    }
+}
