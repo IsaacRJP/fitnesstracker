@@ -1263,9 +1263,41 @@ function renderBodyWeightProgress() {
 
 function renderProgress() {
     renderBodyWeightProgress();
+    const workoutSelect = document.querySelector("#progress-workout");
     const exerciseSelect = document.querySelector("#progress-exercise");
-    const names = [...new Set(workoutLogs.flatMap((log) => log.exercises.map((exercise) => exercise.name)))].sort();
-    const selected = exerciseSelect.value;
+    const workoutKey = (log) => log.workoutId ? `id:${log.workoutId}` : `name:${log.workoutName || "Workout"}`;
+    const workouts = new Map();
+    workoutLogs.forEach((log) => {
+        const key = workoutKey(log);
+        if (!workouts.has(key)) {
+            workouts.set(key, log.workoutName || "Workout");
+        }
+    });
+
+    const selectedWorkout = workoutSelect.value;
+    workoutSelect.replaceChildren();
+    workouts.forEach((name, key) => {
+        const option = document.createElement("option");
+        option.value = key;
+        option.textContent = name;
+        workoutSelect.appendChild(option);
+    });
+    if (workouts.has(selectedWorkout)) workoutSelect.value = selectedWorkout;
+
+    if (workouts.size === 0) {
+        workoutSelect.disabled = true;
+        exerciseSelect.disabled = true;
+        exerciseSelect.replaceChildren();
+        document.querySelector("#progress-summary").replaceChildren();
+        document.querySelector("#exercise-history").innerHTML = '<p class="fitness-empty">Log a workout with exercises to see progress.</p>';
+        return;
+    }
+
+    workoutSelect.disabled = false;
+    const selectedWorkoutKey = workoutSelect.value;
+    const workoutLogsForSelection = workoutLogs.filter((log) => workoutKey(log) === selectedWorkoutKey);
+    const names = [...new Set(workoutLogsForSelection.flatMap((log) => log.exercises.map((exercise) => exercise.name)))].sort();
+    const selectedExercise = exerciseSelect.value;
     exerciseSelect.replaceChildren();
     names.forEach((name) => {
         const option = document.createElement("option");
@@ -1273,7 +1305,7 @@ function renderProgress() {
         option.textContent = name;
         exerciseSelect.appendChild(option);
     });
-    if (names.includes(selected)) exerciseSelect.value = selected;
+    if (names.includes(selectedExercise)) exerciseSelect.value = selectedExercise;
     if (names.length === 0) {
         exerciseSelect.disabled = true;
         document.querySelector("#progress-summary").replaceChildren();
@@ -1282,7 +1314,7 @@ function renderProgress() {
     }
     exerciseSelect.disabled = false;
     const exerciseName = exerciseSelect.value;
-    const entries = workoutLogs
+    const entries = workoutLogsForSelection
         .map((log) => ({ log, exercise: log.exercises.find((item) => item.name === exerciseName) }))
         .filter((entry) => entry.exercise)
         .sort((a, b) => new Date(a.log.dateTime) - new Date(b.log.dateTime));
@@ -1380,6 +1412,7 @@ function renderProgress() {
     history.appendChild(chart);
 }
 
+document.querySelector("#progress-workout").addEventListener("change", renderProgress);
 document.querySelector("#progress-exercise").addEventListener("change", renderProgress);
 document.querySelector('.dock-button[data-screen="progress-screen"]').addEventListener("click", renderProgress);
 renderFitness();

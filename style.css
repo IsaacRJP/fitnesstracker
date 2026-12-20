@@ -1302,7 +1302,9 @@ main {
 }
 
 .progress-controls {
-    margin: 20px 0;
+    display: grid;
+    gap: 18px;
+    margin: 24px 0 28px;
 }
 
 .progress-summary {
@@ -1483,5 +1485,17 @@ button {
     .dock-indicator,
     .dock-button {
         transition: none;
+    }
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 600px) {
+    input,
+    textarea,
+    select {
+        font-size: 16px !important;
+    }
+
+    .water-amount-field input {
+        font-size: 18px !important;
     }
 }
