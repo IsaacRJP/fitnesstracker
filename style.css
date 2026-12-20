@@ -1196,9 +1196,15 @@ main {
     margin: 4px 0 0;
 }
 
-.workout-log-card button {
+.workout-log-card-actions {
     grid-column: 2;
     grid-row: 1 / span 3;
+    display: grid;
+    gap: 8px;
+}
+
+.workout-log-card-actions button {
+    width: 100%;
 }
 
 .workout-form {
@@ -1311,6 +1317,49 @@ main {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
+}
+
+.delete-confirmation {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgb(0 0 0 / 70%);
+}
+
+.delete-confirmation[hidden] {
+    display: none;
+}
+
+.delete-confirmation-panel {
+    width: min(100%, 380px);
+    padding: 20px;
+    border: 1px solid rgb(255 255 255 / 14%);
+    border-radius: 14px;
+    background: var(--color-secondary);
+    box-shadow: 0 18px 50px rgb(0 0 0 / 45%);
+}
+
+.delete-confirmation-panel h2 {
+    margin: 0 0 8px;
+}
+
+.delete-confirmation-panel p {
+    margin: 0;
+    color: rgb(255 255 255 / 75%);
+}
+
+.delete-confirmation-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.delete-confirmation-actions button {
+    margin: 0;
 }
 
 .body-weight-summary {

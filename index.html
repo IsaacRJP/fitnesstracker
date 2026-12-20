@@ -5,7 +5,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
     <title>Nutrition App</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -411,7 +411,19 @@
         </button>
     </nav>
 
-    <script src="script.js"></script>
+    <div class="delete-confirmation" id="workout-delete-dialog" role="alertdialog" aria-modal="true"
+         aria-labelledby="workout-delete-title" aria-describedby="workout-delete-message" hidden>
+        <div class="delete-confirmation-panel">
+            <h2 id="workout-delete-title">Delete workout?</h2>
+            <p id="workout-delete-message"></p>
+            <div class="delete-confirmation-actions">
+                <button class="secondary" id="workout-delete-cancel" type="button">Cancel</button>
+                <button id="workout-delete-confirm" type="button">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=3"></script>
 </body>
 </html>
 

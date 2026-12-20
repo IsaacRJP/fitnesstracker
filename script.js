@@ -957,6 +957,7 @@ const logWorkoutStatus = document.querySelector("#log-workout-status");
 let savedWorkouts = [];
 let workoutLogs = [];
 let loggingWorkoutId = null;
+let editingLogId = null;
 
 try {
     const parsedWorkouts = JSON.parse(localStorage.getItem(workoutStorageKey) || "[]");
@@ -1037,6 +1038,31 @@ function formatWorkoutDate(dateTime) {
     return date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 }
 
+let workoutPendingDeleteId = null;
+
+function closeWorkoutDeleteDialog() {
+    workoutPendingDeleteId = null;
+    document.querySelector("#workout-delete-dialog").hidden = true;
+}
+
+function openWorkoutDeleteDialog(workout) {
+    workoutPendingDeleteId = workout.id;
+    document.querySelector("#workout-delete-message").textContent =
+        `Are you sure you want to delete "${workout.name}"?`;
+    document.querySelector("#workout-delete-dialog").hidden = false;
+    document.querySelector("#workout-delete-cancel").focus();
+}
+
+document.querySelector("#workout-delete-cancel").addEventListener("click", closeWorkoutDeleteDialog);
+document.querySelector("#workout-delete-confirm").addEventListener("click", () => {
+    if (!workoutPendingDeleteId) return;
+    savedWorkouts = savedWorkouts.filter((item) => item.id !== workoutPendingDeleteId);
+    persistWorkouts();
+    closeWorkoutDeleteDialog();
+    renderFitness();
+    renderProgress();
+});
+
 function renderFitness() {
     workoutList.replaceChildren();
     workoutsEmpty.hidden = savedWorkouts.length > 0;
@@ -1062,12 +1088,7 @@ function renderFitness() {
         deleteButton.type = "button";
         deleteButton.className = "secondary";
         deleteButton.textContent = "Delete";
-        deleteButton.addEventListener("click", () => {
-            savedWorkouts = savedWorkouts.filter((item) => item.id !== workout.id);
-            persistWorkouts();
-            renderFitness();
-            renderProgress();
-        });
+        deleteButton.addEventListener("click", () => openWorkoutDeleteDialog(workout));
         actions.append(logButton, deleteButton);
         card.append(heading, exerciseSummary, actions);
         workoutList.appendChild(card);
@@ -1085,6 +1106,12 @@ function renderFitness() {
         date.textContent = formatWorkoutDate(log.dateTime);
         const detail = document.createElement("p");
         detail.textContent = `${log.exercises.length} exercises`;
+        const actions = document.createElement("div");
+        actions.className = "workout-log-card-actions";
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "Edit";
+        edit.addEventListener("click", () => openWorkoutLogEdit(log));
         const remove = document.createElement("button");
         remove.type = "button";
         remove.textContent = "Remove";
@@ -1094,7 +1121,8 @@ function renderFitness() {
             renderFitness();
             renderProgress();
         });
-        card.append(title, date, detail, remove);
+        actions.append(edit, remove);
+        card.append(title, date, detail, actions);
         recentWorkoutList.appendChild(card);
     });
 }
@@ -1102,6 +1130,7 @@ function renderFitness() {
 function openWorkoutLog(workoutId) {
     const workout = savedWorkouts.find((item) => item.id === workoutId);
     if (!workout) return;
+    editingLogId = null;
     loggingWorkoutId = workoutId;
     const now = new Date();
     document.querySelector("#workout-log-date").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -1127,29 +1156,69 @@ function openWorkoutLog(workoutId) {
         card.querySelector(".log-sets").value = exercise.sets || "";
         workoutLogExercises.appendChild(card);
     });
+    document.querySelector("#log-workout-screen h1").textContent = "Log workout";
+    showScreen(document.querySelector("#log-workout-screen"));
+}
+
+function openWorkoutLogEdit(log) {
+    editingLogId = log.id;
+    loggingWorkoutId = log.workoutId || null;
+    const dateTime = new Date(log.dateTime);
+    document.querySelector("#workout-log-date").value = `${dateTime.getFullYear()}-${String(dateTime.getMonth() + 1).padStart(2, "0")}-${String(dateTime.getDate()).padStart(2, "0")}`;
+    document.querySelector("#workout-log-time").value = `${String(dateTime.getHours()).padStart(2, "0")}:${String(dateTime.getMinutes()).padStart(2, "0")}`;
+    document.querySelector("#workout-log-notes").value = log.notes || "";
+    logWorkoutStatus.textContent = "";
+    workoutLogExercises.replaceChildren();
+    log.exercises.forEach((exercise) => {
+        const card = document.createElement("div");
+        card.className = "workout-log-exercise";
+        card.dataset.name = exercise.name;
+        card.innerHTML = `
+            <h3></h3>
+            <div class="workout-log-fields">
+                <label>Weight (lb)<input class="log-weight" type="number" min="0" step="0.5" inputmode="decimal"></label>
+                <label>Reps<input class="log-reps" type="number" min="0" step="1" inputmode="numeric"></label>
+                <label>Sets<input class="log-sets" type="number" min="0" step="1" inputmode="numeric"></label>
+            </div>
+        `;
+        card.querySelector("h3").textContent = exercise.name;
+        card.querySelector(".log-weight").value = exercise.weight || "";
+        card.querySelector(".log-reps").value = exercise.reps || "";
+        card.querySelector(".log-sets").value = exercise.sets || "";
+        workoutLogExercises.appendChild(card);
+    });
+    document.querySelector("#log-workout-screen h1").textContent = "Edit workout log";
     showScreen(document.querySelector("#log-workout-screen"));
 }
 
 logWorkoutForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const workout = savedWorkouts.find((item) => item.id === loggingWorkoutId);
+    const existingLog = workoutLogs.find((item) => item.id === editingLogId);
+    if (!workout && !existingLog) return;
     const date = document.querySelector("#workout-log-date").value;
     const time = document.querySelector("#workout-log-time").value;
-    if (!workout || !date || !time) return;
+    if (!date || !time) return;
     const exercises = Array.from(workoutLogExercises.querySelectorAll(".workout-log-exercise")).map((card) => ({
         name: card.dataset.name,
         weight: Number(card.querySelector(".log-weight").value) || 0,
         reps: Number(card.querySelector(".log-reps").value) || 0,
         sets: Number(card.querySelector(".log-sets").value) || 0
     }));
-    workoutLogs.push({
-        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-        workoutId: workout.id,
-        workoutName: workout.name,
-        dateTime: `${date}T${time}:00`,
-        notes: document.querySelector("#workout-log-notes").value.trim(),
-        exercises
-    });
+    if (existingLog) {
+        existingLog.dateTime = `${date}T${time}:00`;
+        existingLog.notes = document.querySelector("#workout-log-notes").value.trim();
+        existingLog.exercises = exercises;
+    } else {
+        workoutLogs.push({
+            id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+            workoutId: workout.id,
+            workoutName: workout.name,
+            dateTime: `${date}T${time}:00`,
+            notes: document.querySelector("#workout-log-notes").value.trim(),
+            exercises
+        });
+    }
     persistWorkoutLogs();
     renderFitness();
     renderProgress();
